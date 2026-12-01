@@ -1,141 +1,261 @@
-import React from 'react'
-import axios from 'axios'
-import { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 
-const allowedDomain = "https://jsonplaceholder.typicode.com"
+import {
+  getProperties,
+  addProperty,
+  updateProperty,
+  deleteProperty
+} from '../services/PropertyApi.jsx';
 
-const api = axios.create({
-  baseURL: allowedDomain
-})
+function Properties() {
 
-api.interceptors.request.use((config) => {
-  const url = new URL(config.url, config.baseURL)
+  const [properties, setProperties] = useState([]);
 
-  if (url.origin !== allowedDomain) {
-    throw new Error("Request to unallowed domain")
-  }
+  const [formData, setFormData] = useState({
+    title: "",
+    location: "",
+    rent: "",
+    propertyType: "",
+    status: "Available"
+  });
 
-  return config
-})
+  const [editId, setEditId] = useState(null);
 
-const Properties = () => {
-
-  const [properties, setProperties] = useState([])
-  const [name, setname] = useState("")
-  const [location, setlocation] = useState("")
-
-  const getproperties = async () => {
+  // GET - fetch all properties
+  const fetchProperties = async () => {
     try {
-      const response = await api.get("/users")
-      setProperties(response.data)
+      const data = await getProperties();
+      setProperties(data);
     } catch (error) {
-      console.error("Error fetching properties:", error)
+      console.error("Error fetching properties:", error);
     }
-  }
+  };
 
-  // Add properties
-  const addproperties = async () => {
+  useEffect(() => {
+    fetchProperties();
+  }, []);
+
+  // handle input changes
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  // POST - Add property and PUT - Update property
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
     try {
-      const response = await api.post("/users", {
-        name: name,
-        address: location
-      })
+      const propertyData = {
+        ...formData,
+        title: formData.title.trim(),
+        location: formData.location.trim(),
+        rent: Number(formData.rent),
+        propertyType: formData.propertyType.trim()
+      };
 
-      setProperties([...properties, response.data])
-      setname("")
-      setlocation("")
+      if (editId) {
+        await updateProperty(editId, propertyData);
+        alert("Property updated successfully");
+      } else {
+        await addProperty(propertyData);
+        alert("Property added successfully");
+      }
+
+      setFormData({
+        title: "",
+        location: "",
+        rent: "",
+        propertyType: "",
+        status: "Available"
+      });
+
+      setEditId(null);
+
+      await fetchProperties();
 
     } catch (error) {
-      console.error("Error adding property:", error)
+      console.error(error);
+      alert(error.response?.data?.message || "Something Went Wrong");
     }
-  }
+  };
 
-  // Update properties
-  const updateProperties = async (id) => {
+  // Edit property
+  const handleEdit = (property) => {
+    setFormData({
+      title: property.title,
+      location: property.location,
+      rent: property.rent,
+      propertyType: property.propertyType,
+      status: property.status
+    });
+
+    setEditId(property._id);
+  };
+
+  // DELETE - Delete property
+  const handleDelete = async (id) => {
     try {
-      const response = await api.put(`/users/${id}`, {
-        name: name,
-        address: location
-      })
+      await deleteProperty(id);
 
-      setProperties(
-        properties.map((property) =>
-          property.id === id ? response.data : property
-        )
-      )
+      alert("Property deleted successfully");
+
+      await fetchProperties();
 
     } catch (error) {
-      console.error("Error updating property:", error)
+      console.error(error);
+      alert("Error deleting property");
     }
-  }
+  };
+
+  // Cancel editing
+  const handleCancel = () => {
+    setEditId(null);
+
+    setFormData({
+      title: "",
+      location: "",
+      rent: "",
+      propertyType: "",
+      status: "Available"
+    });
+  };
 
   return (
-    <div>
-      <h4>Properties Data</h4>
-      <p>Welcome to RentEasy Properties page!</p>
+    <div style={{ padding: "30px" }}>
 
-      <button
-        className="bg-orange-200 text-black"
-        onClick={getproperties}
-      >
-        Get Properties
-      </button>
+      <h1>RentEasy - Property Management System</h1>
 
-      <br /><br />
+      <h2>
+        {editId ? "Update Property" : "Add Property"}
+      </h2>
 
-      <input
-        type="text"
-        placeholder="Enter Property Name"
-        value={name}
-        onChange={(e) => setname(e.target.value)}
-      />
+      <form onSubmit={handleSubmit}>
 
-      <input
-        type="text"
-        placeholder="Enter Location"
-        value={location}
-        onChange={(e) => setlocation(e.target.value)}
-      />
+        <input
+          type="text"
+          name="title"
+          placeholder="Enter property title"
+          value={formData.title}
+          onChange={handleChange}
+          required
+        />
+        <br /><br />
 
-      <br /><br />
+        <input
+          type="text"
+          name="location"
+          placeholder="Enter location"
+          value={formData.location}
+          onChange={handleChange}
+          required
+        />
+        <br /><br />
 
-      <button
-        className="bg-orange-200 text-black"
-        onClick={addproperties}
-      >
-        Add Property
-      </button>
+        <input
+          type="number"
+          name="rent"
+          placeholder="Enter rent amount"
+          value={formData.rent}
+          onChange={handleChange}
+          min="1"
+          required
+        />
+        <br /><br />
 
-      <br /><br />
+        <input
+          type="text"
+          name="propertyType"
+          placeholder="Enter property type"
+          value={formData.propertyType}
+          onChange={handleChange}
+          required
+        />
+        <br /><br />
 
-      <ul>
-        {properties.map((property) => (
-          <li key={property.id}>
-            {property.id} - {property.name} - {property.address}
+        <select
+          name="status"
+          value={formData.status}
+          onChange={handleChange}
+          required
+        >
+          <option value="Available">Available</option>
+          <option value="Rented">Rented</option>
+        </select>
 
-            <br />
+        <br /><br />
 
-            <button
-              onClick={() => {
-                setname(property.name)
-                setlocation(property.address || "")
-              }}
-            >
-              Edit
-            </button>
+        <button type="submit">
+          {editId ? "Update Property" : "Add Property"}
+        </button>
 
-            <br />
+        {editId && (
+          <button type="button" onClick={handleCancel}>
+            Cancel
+          </button>
+        )}
 
-            <button onClick={() => updateProperties(property.id)}>
-              Update
-            </button>
+      </form>
 
-          </li>
-        ))}
-      </ul>
+      <hr />
+
+      <h2>Properties List</h2>
+
+      <table border="1" cellPadding="10">
+
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Location</th>
+            <th>Rent</th>
+            <th>Property Type</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          {properties.map((property) => (
+
+            <tr key={property._id}>
+
+              <td>{property.title}</td>
+
+              <td>{property.location}</td>
+
+              <td>₹{property.rent}</td>
+
+              <td>{property.propertyType}</td>
+
+              <td>{property.status}</td>
+
+              <td>
+                <button onClick={() => handleEdit(property)}>
+                  Edit
+                </button>
+
+                <button onClick={() => handleDelete(property._id)}>
+                  Delete
+                </button>
+              </td>
+
+            </tr>
+
+          ))}
+
+        </tbody>
+
+      </table>
+
+      {properties.length === 0 && (
+        <p>No properties found.</p>
+      )}
 
     </div>
-  )
+  );
 }
 
-export default Properties
+export default Properties;
