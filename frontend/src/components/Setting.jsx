@@ -1,14 +1,12 @@
-import React from 'react'
+import React from "react";
 
-const Setting = () => {
-  return (
-    <div>
-      <h1>Setting</h1>
-      <p>Manage your RentEasy account settings.</p>
-      <p>Customize your property management preferences.</p>
-      <p>Update your profile information.</p>
-    </div>
-  )
+function Setting() {
+    return (
+        <div className="p-6">
+            <h1 className="text-2xl font-bold">RentEasy Setting</h1>
+            <p>Manage your property rental settings here.</p>
+        </div>
+    );
 }
 
-export default Setting
+export default Setting;

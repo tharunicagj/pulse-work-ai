@@ -27,10 +27,19 @@ const propertySchema = new mongoose.Schema({
 
     status: {
         type: String,
-        required: true,
-        enum: ["Available", "Rented"]
-    }
+        enum: ["Available", "Rented"],
+        default: "Available"
+    },
 
+    imageUrl: {
+        type: String,
+        default: ""
+    },
+
+    imagePublicId: {
+        type: String,
+        default: ""
+    }
 });
 
 const Property = mongoose.model("Property", propertySchema);

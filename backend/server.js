@@ -1,28 +1,30 @@
-// import dns from "dns";
-// dns.setServers(["8.8.8.8","8.8.4.4"]);
-
-
 import dotenv from "dotenv";
-dotenv.config();
+import { fileURLToPath } from "node:url";
 
 import app from "./app.js";
 import connectDB from "./config/db.js";
+import { testCloudinary } from "./config/cloudinary.js";
 
-const PORT = process.env.PORT ;
+dotenv.config({
+    path: fileURLToPath(new URL("./.env", import.meta.url))
+});
+
+const PORT = process.env.PORT || 5001;
+
 async function startServer() {
-    await connectDB();
-    app.listen(PORT, () => {
-        console.log(`Server is running on port ${PORT}`);
-    });
+    try {
+        await connectDB();
+
+        await testCloudinary();
+
+        app.listen(PORT, () => {
+            console.log(`Server is running on port ${PORT}`);
+        });
+
+    } catch (error) {
+        console.error("Server startup failed:", error.message);
+        process.exit(1);
+    }
 }
+
 startServer();
-
-
-
-
-
-// import app from "./app.js";
-// const PORT=5000;
-// app.listen(PORT,()=>{
-//     console.log(`server running on Port ${PORT}`)
-// })

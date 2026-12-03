@@ -1,102 +1,73 @@
-import React from 'react'
+import React, { useState } from "react";
 
-import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+function Login() {
+    const [formData, setFormData] = useState({
+        email: "",
+        password: ""
+    });
 
-function Login({ onLoginSuccess }) {
+    const [message, setMessage] = useState("");
 
-  const handleLogin = (e) => {
-    e.preventDefault()
+    const handleChange = (e) => {
+        setFormData({
+            ...formData,
+            [e.target.name]: e.target.value
+        });
+    };
 
-    // Basic frontend login demonstration
-    onLoginSuccess()
-  }
+    const handleSubmit = (e) => {
+        e.preventDefault();
 
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-100">
+        setMessage("Login Successfull. Tharunica!");
+    };
 
-      <Card className="w-full max-w-sm">
+    return (
+        <div className="min-h-screen flex items-center justify-center bg-gray-100 w-full">
 
-        <CardHeader>
-          <CardTitle>Welcome to RentEasy</CardTitle>
+            <form
+                onSubmit={handleSubmit}
+                className="bg-white p-8 rounded-xl shadow-md w-96"
+            >
+                <h2 className="text-2xl font-bold text-center mb-6">
+                    RentEasy Login
+                </h2>
 
-          <CardDescription>
-            Enter your email below to login to your RentEasy account
-          </CardDescription>
-
-          <CardAction>
-            <Button variant="link" type="button">
-              Sign Up
-            </Button>
-          </CardAction>
-        </CardHeader>
-
-        <form onSubmit={handleLogin}>
-
-          <CardContent>
-            <div className="flex flex-col gap-6">
-
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
-
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="m@example.com"
-                  required
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Enter Email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    className="w-full border p-3 rounded mb-4"
+                    required
                 />
-              </div>
 
-              <div className="grid gap-2">
-                <div className="flex items-center">
-                  <Label htmlFor="password">Password</Label>
-
-                  <a
-                    href="#"
-                    className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
-                  >
-                    Forgot your password?
-                  </a>
-                </div>
-
-                <Input
-                  id="password"
-                  type="password"
-                  required
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Enter Password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    className="w-full border p-3 rounded mb-4"
+                    required
                 />
-              </div>
 
-            </div>
-          </CardContent>
+                <button
+                    type="submit"
+                    className="w-full bg-blue-600 text-white p-3 rounded hover:bg-blue-700"
+                >
+                    Login
+                </button>
 
-          <CardFooter className="flex-col gap-2">
+                {message && (
+                    <p className="text-center mt-4 text-sm text-blue-600">
+                        {message}
+                    </p>
+                )}
 
-            <Button type="submit" className="w-full">
-              Login
-            </Button>
-
-            <Button variant="outline" type="button" className="w-full">
-              Login with Google
-            </Button>
-
-          </CardFooter>
-
-        </form>
-
-      </Card>
-
-    </div>
-  )
+            </form>
+        </div>
+    );
 }
 
-export default Login
+export default Login;

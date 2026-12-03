@@ -1,31 +1,60 @@
 import Property from "../model/Property.js";
+import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
+import cloudinary from "../config/cloudinary.js";
 
 // GET all properties
 export const getProperties = async (req, res) => {
   try {
     const properties = await Property.find();
+
     res.status(200).json(properties);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 };
 
-// POST - Add property
+// POST - Add property with image
 export const addProperty = async (req, res) => {
+  let uploadedImage;
+
   try {
     const { title, location, rent, propertyType, status } = req.body;
 
-    const property = await Property.create({
+    const propertyData = {
       title: title.trim(),
       location: location.trim(),
-      rent,
+      rent: Number(rent),
       propertyType: propertyType.trim(),
-      status
+      status: status || "Available"
+    };
+
+    // Upload image to Cloudinary
+    if (req.file) {
+      uploadedImage = await uploadToCloudinary(req.file.buffer);
+
+      propertyData.imageUrl = uploadedImage.secure_url;
+      propertyData.imagePublicId = uploadedImage.public_id;
+    }
+
+    const property = await Property.create(propertyData);
+
+    res.status(201).json({
+      success: true,
+      message: "Property added successfully",
+      property
     });
 
-    res.status(201).json(property);
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    // Remove uploaded image if MongoDB save fails
+    if (uploadedImage?.public_id) {
+      await cloudinary.uploader.destroy(uploadedImage.public_id)
+        .catch((error) => console.error("Cloudinary cleanup failed:", error.message));
+    }
+
+    res.status(400).json({
+      success: false,
+      message: err.message
+    });
   }
 };
 
@@ -41,29 +70,20 @@ export const getProperty = async (req, res) => {
     }
 
     res.status(200).json(property);
+
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 };
 
-// PUT - Update property
+// PUT - Update property and image
 export const updateProperty = async (req, res) => {
+  let uploadedImage;
+
   try {
     const { title, location, rent, propertyType, status } = req.body;
 
-    const updatedData = {};
-
-    if (title !== undefined) updatedData.title = title.trim();
-    if (location !== undefined) updatedData.location = location.trim();
-    if (rent !== undefined) updatedData.rent = rent;
-    if (propertyType !== undefined) updatedData.propertyType = propertyType.trim();
-    if (status !== undefined) updatedData.status = status;
-
-    const property = await Property.findByIdAndUpdate(
-      req.params.id,
-      updatedData,
-      { new: true, runValidators: true }
-    );
+    const property = await Property.findById(req.params.id);
 
     if (!property) {
       return res.status(404).json({
@@ -71,9 +91,54 @@ export const updateProperty = async (req, res) => {
       });
     }
 
-    res.status(200).json(property);
+    // Update only the fields provided
+    if (title !== undefined) property.title = title.trim();
+    if (location !== undefined) property.location = location.trim();
+    if (rent !== undefined) property.rent = Number(rent);
+    if (propertyType !== undefined) {
+      property.propertyType = propertyType.trim();
+    }
+    if (status !== undefined) property.status = status;
+
+    // Upload new image if provided
+    if (req.file) {
+      uploadedImage = await uploadToCloudinary(req.file.buffer);
+
+      const oldImagePublicId = property.imagePublicId;
+
+      property.imageUrl = uploadedImage.secure_url;
+      property.imagePublicId = uploadedImage.public_id;
+
+      await property.save();
+
+      // Delete old image after successful database update
+      if (oldImagePublicId) {
+        await cloudinary.uploader.destroy(oldImagePublicId)
+          .catch((error) => {
+            console.error("Old image cleanup failed:", error.message);
+          });
+      }
+    } else {
+      await property.save();
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Property updated successfully",
+      property
+    });
+
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    // Clean up newly uploaded image if update fails
+    if (uploadedImage?.public_id) {
+      await cloudinary.uploader.destroy(uploadedImage.public_id)
+        .catch((error) => console.error("Cloudinary cleanup failed:", error.message));
+    }
+
+    res.status(400).json({
+      success: false,
+      message: err.message
+    });
   }
 };
 
@@ -88,9 +153,19 @@ export const deleteProperty = async (req, res) => {
       });
     }
 
+    // Delete associated image from Cloudinary
+    if (property.imagePublicId) {
+      await cloudinary.uploader.destroy(property.imagePublicId)
+        .catch((error) => {
+          console.error("Cloudinary image deletion failed:", error.message);
+        });
+    }
+
     res.status(200).json({
-      message: "Deleted successfully"
+      success: true,
+      message: "Property deleted successfully"
     });
+
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
