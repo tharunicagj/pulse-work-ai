@@ -1,7 +1,11 @@
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { registerTenant } from "../services/TenantApi";
 
 function Register() {
+
+    const navigate = useNavigate();
+
     const [form, setForm] = useState({
         name: "",
         email: "",
@@ -10,6 +14,8 @@ function Register() {
     });
 
     const [message, setMessage] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
+    const [loading, setLoading] = useState(false);
 
     const handleChange = (e) => {
         setForm({
@@ -22,9 +28,12 @@ function Register() {
         e.preventDefault();
 
         try {
+            setLoading(true);
+            setMessage("");
+
             const response = await registerTenant(form);
 
-            setMessage(response.message || "Tenant registered successfully!");
+            setMessage(response.message || "Registration successful!");
 
             setForm({
                 name: "",
@@ -33,108 +42,232 @@ function Register() {
                 password: ""
             });
 
+            setTimeout(() => {
+                navigate("/login");
+            }, 1500);
+
         } catch (error) {
             setMessage(
                 error.response?.data?.message || "Registration failed"
             );
+        } finally {
+            setLoading(false);
         }
     };
 
     return (
-        <div className="w-full min-h-screen flex items-center justify-center bg-gray-100 p-6">
+        <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
 
-            <div className="bg-white w-full max-w-md p-8 rounded-xl shadow-lg">
+            <div className="w-full max-w-6xl bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2">
 
-                <h2 className="text-3xl font-bold text-center text-blue-700 mb-2">
-                    RentEasy
-                </h2>
+                {/* LEFT SIDE - PROPERTY IMAGE */}
 
-                <h3 className="text-xl font-semibold text-center mb-6">
-                    Tenant Registration
-                </h3>
+                <div className="relative min-h-[300px] md:min-h-[700px]">
 
-                <form onSubmit={handleSubmit} className="space-y-4">
+                    <img
+                        src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200"
+                        alt="Beautiful modern house"
+                        className="absolute inset-0 w-full h-full object-cover"
+                    />
 
-                    <div>
-                        <label className="block mb-1 font-medium">
-                            Name
-                        </label>
+                    <div className="absolute inset-0 bg-slate-950/50"></div>
 
-                        <input
-                            type="text"
-                            name="name"
-                            placeholder="Enter Name"
-                            value={form.name}
-                            onChange={handleChange}
-                            className="w-full border border-gray-300 p-3 rounded-lg"
-                            required
-                        />
+                    <div className="absolute top-8 left-8 text-white">
+
+                        <h1 className="text-3xl font-bold tracking-wide">
+                            RentEasy<span className="text-sky-400">.</span>
+                        </h1>
+
                     </div>
 
-                    <div>
-                        <label className="block mb-1 font-medium">
-                            Email
-                        </label>
+                    <div className="absolute bottom-12 left-8 right-8 text-white">
 
-                        <input
-                            type="email"
-                            name="email"
-                            placeholder="Enter Email"
-                            value={form.email}
-                            onChange={handleChange}
-                            className="w-full border border-gray-300 p-3 rounded-lg"
-                            required
-                        />
-                    </div>
-
-                    <div>
-                        <label className="block mb-1 font-medium">
-                            Phone Number
-                        </label>
-
-                        <input
-                            type="tel"
-                            name="phone"
-                            placeholder="Enter Phone Number"
-                            value={form.phone}
-                            onChange={handleChange}
-                            className="w-full border border-gray-300 p-3 rounded-lg"
-                            required
-                        />
-                    </div>
-
-                    <div>
-                        <label className="block mb-1 font-medium">
-                            Password
-                        </label>
-
-                        <input
-                            type="password"
-                            name="password"
-                            placeholder="Enter Password"
-                            value={form.password}
-                            onChange={handleChange}
-                            className="w-full border border-gray-300 p-3 rounded-lg"
-                            required
-                        />
-                    </div>
-
-                    <button
-                        type="submit"
-                        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold p-3 rounded-lg cursor-pointer"
-                    >
-                        Register
-                    </button>
-
-                    {message && (
-                        <p className="text-center text-green-600 font-medium">
-                            {message}
+                        <p className="text-sky-300 font-semibold tracking-widest uppercase text-sm mb-3">
+                            Find Your Perfect Space
                         </p>
-                    )}
 
-                </form>
+                        <h2 className="text-3xl md:text-4xl font-bold leading-tight mb-4">
+                            Your Dream Home
+                            <br />
+                            Starts Here.
+                        </h2>
+
+                        <p className="text-gray-200 text-base leading-relaxed">
+                            Discover comfortable spaces, manage your
+                            rentals, and make your property journey
+                            easier with RentEasy.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                {/* RIGHT SIDE - REGISTRATION FORM */}
+
+                <div className="flex items-center justify-center p-7 md:p-12">
+
+                    <div className="w-full max-w-md">
+
+                        <div className="mb-8">
+
+                            <p className="text-sky-600 font-semibold text-sm uppercase tracking-widest mb-2">
+                                Welcome to RentEasy
+                            </p>
+
+                            <h2 className="text-3xl font-bold text-slate-800 mb-3">
+                                Create Account
+                            </h2>
+
+                            <p className="text-gray-500">
+                                Register today and get started with
+                                your rental journey.
+                            </p>
+
+                        </div>
+
+
+                        <form onSubmit={handleSubmit} className="space-y-5">
+
+                            {/* NAME */}
+
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                                    Full Name
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="name"
+                                    placeholder="Enter your full name"
+                                    value={form.name}
+                                    onChange={handleChange}
+                                    className="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100 transition"
+                                    required
+                                />
+                            </div>
+
+
+                            {/* EMAIL */}
+
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                                    Email Address
+                                </label>
+
+                                <input
+                                    type="email"
+                                    name="email"
+                                    placeholder="Enter your email"
+                                    value={form.email}
+                                    onChange={handleChange}
+                                    className="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100 transition"
+                                    required
+                                />
+                            </div>
+
+
+                            {/* PHONE */}
+
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                                    Phone Number
+                                </label>
+
+                                <input
+                                    type="tel"
+                                    name="phone"
+                                    placeholder="Enter your phone number"
+                                    value={form.phone}
+                                    onChange={handleChange}
+                                    className="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100 transition"
+                                    required
+                                />
+                            </div>
+
+
+                            {/* PASSWORD */}
+
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                                    Password
+                                </label>
+
+                                <div className="relative">
+
+                                    <input
+                                        type={showPassword ? "text" : "password"}
+                                        name="password"
+                                        placeholder="Create a password"
+                                        value={form.password}
+                                        onChange={handleChange}
+                                        className="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100 transition"
+                                        required
+                                    />
+
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowPassword(!showPassword)}
+                                        className="absolute right-4 top-3 text-sm font-medium text-sky-600"
+                                    >
+                                        {showPassword ? "Hide" : "Show"}
+                                    </button>
+
+                                </div>
+                            </div>
+
+
+                            {/* REGISTER BUTTON */}
+
+                            <button
+                                type="submit"
+                                disabled={loading}
+                                className="w-full bg-slate-900 hover:bg-sky-600 text-white font-semibold py-3.5 rounded-xl transition duration-300 shadow-lg disabled:opacity-60"
+                            >
+                                {loading ? "Creating Account..." : "Create Account →"}
+                            </button>
+
+
+                            {/* MESSAGE */}
+
+                            {message && (
+                                <p className="text-center text-sm font-medium text-green-600">
+                                    {message}
+                                </p>
+                            )}
+
+                        </form>
+
+
+                        {/* LOGIN LINK */}
+
+                        <div className="mt-7 text-center">
+
+                            <p className="text-gray-500 text-sm">
+                                Already have an account?{" "}
+
+                                <Link
+                                    to="/login"
+                                    className="text-sky-600 font-bold hover:text-sky-800"
+                                >
+                                    Login
+                                </Link>
+
+                            </p>
+
+                        </div>
+
+
+                        <p className="text-center text-xs text-gray-400 mt-8">
+                            © 2026 RentEasy. All rights reserved.
+                        </p>
+
+                    </div>
+
+                </div>
 
             </div>
+
         </div>
     );
 }

@@ -11,31 +11,51 @@ import {
 import validateSchema from "../middleware/validateSchema.js";
 import upload from "../middleware/upload.js";
 
+import authMiddleware from "../middleware/authMiddleware.js";
+import roleMiddleware from "../middleware/roleMiddleware.js";
+
 const router = express.Router();
 
-// GET all properties
-router.get("/", getProperties);
+// GET all properties - Admin and Member
+router.get(
+    "/",
+    authMiddleware,
+    getProperties
+);
 
-// ADD property with image upload
+// ADD property - Admin only
 router.post(
     "/",
+    authMiddleware,
+    roleMiddleware("admin"),
     upload.single("image"),
     validateSchema,
     addProperty
 );
 
-// GET property by ID
-router.get("/:id", getProperty);
+// GET property by ID - Admin and Member
+router.get(
+    "/:id",
+    authMiddleware,
+    getProperty
+);
 
-// UPDATE property with optional image
+// UPDATE property - Admin only
 router.put(
     "/:id",
+    authMiddleware,
+    roleMiddleware("admin"),
     upload.single("image"),
     validateSchema,
     updateProperty
 );
 
-// DELETE property
-router.delete("/:id", deleteProperty);
+// DELETE property - Admin only
+router.delete(
+    "/:id",
+    authMiddleware,
+    roleMiddleware("admin"),
+    deleteProperty
+);
 
 export default router;

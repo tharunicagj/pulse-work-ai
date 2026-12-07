@@ -19,6 +19,11 @@ const tenantSchema = new mongoose.Schema({
     password: {
         type: String,
         required: true
+    },
+    role: {
+        type: String,
+        enum: ["admin", "member"],
+        default: "member"
     }
 });
 

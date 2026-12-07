@@ -5,6 +5,8 @@ import propertyRouter from "./route/PropertyRouter.js";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import tenantRouter from "./route/TenantRouter.js";
+import aiRouter from "./route/aiRouter.js";
+
 const app = express();
 
 app.use(cors({
@@ -18,13 +20,17 @@ app.use(cors({
 }));
 
 app.use(express.json());
-
 app.use(cookieParser());
-
 app.use(helmet());
+
+// AI routes
+app.use("/api/ai", aiRouter);
 
 // Property routes
 app.use("/api/properties", propertyRouter);
+
+// Tenant routes
+app.use("/api/tenants", tenantRouter);
 
 // Simple API test
 app.get("/api/property", (req, res) => {
@@ -32,7 +38,6 @@ app.get("/api/property", (req, res) => {
         message: "Property API routes"
     });
 });
-app.use("/api/tenants", tenantRouter);
 
 // Global error handler
 app.use(errorHandler);

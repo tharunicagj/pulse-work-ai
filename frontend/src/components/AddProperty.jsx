@@ -1,7 +1,8 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import propertySchema from '../lib/PropertySchema'
+import { generatePropertySummary } from '../services/PropertyApi'
 
 const AddProperty = () => {
 
@@ -13,6 +14,46 @@ const AddProperty = () => {
   } = useForm({
     resolver: zodResolver(propertySchema)
   })
+
+  // AI Summarizer states
+  const [description, setDescription] = useState("")
+  const [summary, setSummary] = useState("")
+  const [loading, setLoading] = useState(false)
+  const [aiError, setAiError] = useState("")
+
+  // Generate AI Property Summary
+  const handleGenerateSummary = async () => {
+
+    if (!description.trim()) {
+      setAiError("Please enter a property description")
+      return
+    }
+
+    try {
+      setLoading(true)
+      setAiError("")
+      setSummary("")
+
+      const response = await generatePropertySummary(description)
+
+      if (response.success) {
+        setSummary(response.summary)
+      } else {
+        setAiError(response.message || "Unable to generate summary")
+      }
+
+    } catch (error) {
+      console.error("AI Summary Error:", error)
+
+      setAiError(
+        error.response?.data?.message ||
+        "Unable to generate AI summary. Please try again."
+      )
+
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const submit = (data) => {
     console.log(data)
@@ -110,6 +151,55 @@ const AddProperty = () => {
           </p>
         </div>
 
+        {/* AI Property Summarizer */}
+        <div className="border rounded-lg p-4 bg-gray-50">
+
+          <h2 className="text-xl font-bold mb-3">
+            AI Property Auto-Summarizer
+          </h2>
+
+          <label className="font-semibold">
+            Property Description
+          </label>
+
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Enter property details. Example: A spacious 2BHK apartment in Coimbatore with parking, balcony and nearby shops."
+            className="border p-3 w-full rounded mt-2"
+            rows="4"
+          />
+
+          <button
+            type="button"
+            onClick={handleGenerateSummary}
+            disabled={loading}
+            className="bg-purple-600 text-white p-2 px-4 rounded mt-3 hover:bg-purple-700 disabled:bg-gray-400"
+          >
+            {loading ? "Generating..." : "Generate AI Summary"}
+          </button>
+
+          {aiError && (
+            <p className="text-red-500 mt-3">
+              {aiError}
+            </p>
+          )}
+
+          {summary && (
+            <div className="mt-4 p-4 bg-white border border-green-400 rounded">
+
+              <h3 className="font-bold text-green-700 mb-2">
+                AI Generated Summary
+              </h3>
+
+              <p>{summary}</p>
+
+            </div>
+          )}
+
+        </div>
+
+        {/* Add Property Button */}
         <button
           type="submit"
           className="bg-blue-600 text-white p-2 rounded hover:bg-blue-700"
