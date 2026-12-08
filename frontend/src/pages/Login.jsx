@@ -1,6 +1,7 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { loginTenant } from "../services/TenantApi";
+import socket from "../services/socket";
 
 function Login() {
 
@@ -15,6 +16,7 @@ function Login() {
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
 
+    // Handle input changes
     const handleChange = (e) => {
         setForm({
             ...form,
@@ -22,6 +24,7 @@ function Login() {
         });
     };
 
+    // Login function
     const handleSubmit = async (e) => {
         e.preventDefault();
 
@@ -33,10 +36,21 @@ function Login() {
 
             // Save login information
             localStorage.setItem("token", response.token);
-            localStorage.setItem("tenant", JSON.stringify(response.tenant));
+            localStorage.setItem(
+                "tenant",
+                JSON.stringify(response.tenant)
+            );
+
+            // Connect authenticated Socket.IO
+            socket.auth = {
+                token: response.token
+            };
+
+            socket.connect();
 
             setMessage("Login successful!");
 
+            // Navigate to Dashboard
             setTimeout(() => {
                 navigate("/dashboard");
             }, 1000);
@@ -78,7 +92,6 @@ function Login() {
                             Welcome back! Enter your details to continue.
                         </p>
 
-
                         <form onSubmit={handleSubmit} className="space-y-5">
 
                             {/* EMAIL */}
@@ -98,7 +111,6 @@ function Login() {
                                     required
                                 />
                             </div>
-
 
                             {/* PASSWORD */}
 
@@ -130,7 +142,6 @@ function Login() {
                                 </div>
                             </div>
 
-
                             {/* LOGIN BUTTON */}
 
                             <button
@@ -141,21 +152,21 @@ function Login() {
                                 {loading ? "Logging in..." : "Login →"}
                             </button>
 
-
                             {/* MESSAGE */}
 
                             {message && (
-                                <p className={`text-center text-sm font-medium ${
-                                    message === "Login successful!"
-                                    ? "text-green-600"
-                                    : "text-red-500"
-                                }`}>
+                                <p
+                                    className={`text-center text-sm font-medium ${
+                                        message === "Login successful!"
+                                            ? "text-green-600"
+                                            : "text-red-500"
+                                    }`}
+                                >
                                     {message}
                                 </p>
                             )}
 
                         </form>
-
 
                         {/* REGISTER LINK */}
 
@@ -183,14 +194,13 @@ function Login() {
 
                 </div>
 
-
                 {/* RIGHT SIDE - PROPERTY IMAGE */}
 
                 <div className="relative min-h-[300px] md:min-h-[700px]">
 
                     <img
                         src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=1200"
-                        alt="Modern luxury house"
+                        alt="Modern house"
                         className="absolute inset-0 w-full h-full object-cover"
                     />
 

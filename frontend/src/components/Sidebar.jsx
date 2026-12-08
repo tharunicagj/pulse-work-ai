@@ -1,10 +1,20 @@
 import React from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import socket from "../services/socket";
 
 const Sidebar = () => {
 
+    const navigate = useNavigate();
+
+    const tenant = JSON.parse(
+        localStorage.getItem("tenant") || "null"
+    );
+
+    const role = tenant?.role;
+
+    // Menu items
     const menuItems = [
-        { name: "Dashboard", path: "/", icon: "▦" },
+        { name: "Dashboard", path: "/dashboard", icon: "▦" },
         { name: "About", path: "/about", icon: "ⓘ" },
         { name: "Properties", path: "/properties", icon: "⌂" },
         { name: "Add Property", path: "/add-property", icon: "+" },
@@ -12,6 +22,32 @@ const Sidebar = () => {
         { name: "Settings", path: "/settings", icon: "⚙" },
         { name: "AI Chatbot", path: "/chatbot", icon: "✧" }
     ];
+
+    // Role-based menu
+    const filteredMenuItems = menuItems.filter((item) => {
+
+        if (
+            (item.path === "/add-property" ||
+             item.path === "/tenants" ||
+             item.path === "/settings") &&
+            role !== "admin"
+        ) {
+            return false;
+        }
+
+        return true;
+    });
+
+    // Logout function
+    const handleLogout = () => {
+
+        socket.disconnect();
+
+        localStorage.removeItem("token");
+        localStorage.removeItem("tenant");
+
+        navigate("/login", { replace: true });
+    };
 
     return (
 
@@ -37,6 +73,19 @@ const Sidebar = () => {
 
             </div>
 
+            {/* USER INFORMATION */}
+
+            <div className="bg-slate-800 rounded-xl p-3 mb-7">
+
+                <p className="text-sm font-semibold">
+                    {tenant?.name || "User"}
+                </p>
+
+                <p className="text-xs text-sky-400 capitalize mt-1">
+                    {role || "Member"}
+                </p>
+
+            </div>
 
             {/* MENU TITLE */}
 
@@ -44,17 +93,16 @@ const Sidebar = () => {
                 Main Menu
             </p>
 
-
             {/* NAVIGATION */}
 
             <nav className="flex flex-col gap-2">
 
-                {menuItems.map((item) => (
+                {filteredMenuItems.map((item) => (
 
                     <NavLink
                         key={item.name}
                         to={item.path}
-                        end={item.path === "/"}
+                        end={item.path === "/dashboard"}
                         className={({ isActive }) =>
                             `flex items-center gap-4 px-4 py-3 rounded-xl transition duration-200 ${
                                 isActive
@@ -78,7 +126,6 @@ const Sidebar = () => {
 
             </nav>
 
-
             {/* BOTTOM SECTION */}
 
             <div className="mt-auto pt-8">
@@ -94,6 +141,20 @@ const Sidebar = () => {
                     </p>
 
                 </div>
+
+                {/* LOGOUT BUTTON */}
+
+                <button
+                    onClick={handleLogout}
+                    className="w-full mt-5 flex items-center gap-3 px-4 py-3 rounded-xl text-red-400 hover:bg-red-500 hover:text-white transition duration-200"
+                >
+                    <span className="text-xl">↪</span>
+
+                    <span className="font-medium text-sm">
+                        Logout
+                    </span>
+
+                </button>
 
                 <p className="text-xs text-slate-500 text-center mt-5">
                     © 2026 RentEasy

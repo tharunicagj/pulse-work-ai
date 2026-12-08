@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { registerTenant } from "../services/TenantApi";
 
@@ -17,6 +17,7 @@ function Register() {
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
 
+    // Handle input changes
     const handleChange = (e) => {
         setForm({
             ...form,
@@ -24,6 +25,7 @@ function Register() {
         });
     };
 
+    // Registration function
     const handleSubmit = async (e) => {
         e.preventDefault();
 
@@ -42,6 +44,7 @@ function Register() {
                 password: ""
             });
 
+            // Navigate to Login after successful registration
             setTimeout(() => {
                 navigate("/login");
             }, 1500);
@@ -56,6 +59,7 @@ function Register() {
     };
 
     return (
+
         <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
 
             <div className="w-full max-w-6xl bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2">
@@ -228,10 +232,16 @@ function Register() {
                             </button>
 
 
-                            {/* MESSAGE */}
+                            {/* SUCCESS / ERROR MESSAGE */}
 
                             {message && (
-                                <p className="text-center text-sm font-medium text-green-600">
+                                <p
+                                    className={`text-center text-sm font-medium ${
+                                        message.toLowerCase().includes("success")
+                                            ? "text-green-600"
+                                            : "text-red-500"
+                                    }`}
+                                >
                                     {message}
                                 </p>
                             )}

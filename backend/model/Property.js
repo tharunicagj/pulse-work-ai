@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 
 const propertySchema = new mongoose.Schema({
+
     title: {
         type: String,
         required: true,
@@ -40,6 +41,7 @@ const propertySchema = new mongoose.Schema({
         type: String,
         default: ""
     }
+
 });
 
 const Property = mongoose.model("Property", propertySchema);
