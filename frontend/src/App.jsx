@@ -20,7 +20,7 @@ import Properties from "./components/Properties";
 import AddProperty from "./components/AddProperty";
 import Tenants from "./components/Tenants";
 import Settings from "./components/Setting";
-import Chatbot from "./components/Chatbot.jsx";
+import Chatbot from "./components/chatbot.jsx";
 
 // Protected Route
 const ProtectedRoute = ({ allowedRoles }) => {
