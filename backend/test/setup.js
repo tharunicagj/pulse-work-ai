@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 // Connect to test database
 export const connectTestDB = async () => {
     await mongoose.connect(
-        "mongodb://localhost:27017/"
+        "mongodb://127.0.0.1:27017/renteasy_test"
     );
 
     console.log("Test database connected");
